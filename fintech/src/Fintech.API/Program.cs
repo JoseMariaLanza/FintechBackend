@@ -14,6 +14,7 @@ using Fintech.Application.Accounts.Commands;
 using Fintech.API.Middlewares;
 using MediatR;
 using Fintech.API.Seed;
+using Fintech.Shared.Messaging;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -31,6 +32,9 @@ builder.Services.AddSwaggerGen();
 // EF Core + Npgsql
 builder.Services.AddDbContext<AppDbContext>(opt =>
     opt.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// Messaging
+builder.Services.AddSingleton<IEventBus, InMemoryEventBus>();
 
 // Repo
 builder.Services.AddScoped<IAccountRepository, AccountRepository>();

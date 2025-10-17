@@ -11,6 +11,6 @@ namespace Fintech.Application.Common.Interfaces
     {
         Task<Account?> GetByIdAsync(Guid id);
         Task AddAsync(Account account);
-        Task SaveChangesAsync();
+        Task<int> SaveChangesAsync(CancellationToken ct = default);
     }
 }

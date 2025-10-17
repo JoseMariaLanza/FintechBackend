@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Fintech.Shared.Events
+﻿namespace Fintech.Shared.Events
 {
     public sealed record TransferCompleted(
         Guid TransferId,
