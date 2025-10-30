@@ -1,15 +1,10 @@
-﻿using NSubstitute;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Fintech.Application.Common.Interfaces;
-using MapsterMapper;
-using Fintech.Domain.Entities;
+﻿using Fintech.Application.Accounts.DTOs;
 using Fintech.Application.Accounts.Queries.GetById;
+using Fintech.Application.Common.Interfaces;
+using Fintech.Domain.Entities;
 using FluentAssertions;
-using Fintech.Application.Accounts.DTOs;
+using MapsterMapper;
+using NSubstitute;
 
 namespace Fintech.UnitTests.Application.Accounts
 {

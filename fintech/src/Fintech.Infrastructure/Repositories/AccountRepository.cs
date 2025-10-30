@@ -11,6 +11,6 @@ namespace Fintech.Infrastructure.Repositories
 
         public Task<Account?> GetByIdAsync(Guid id) => _appDbContext.Accounts.FindAsync(id).AsTask();
         public Task AddAsync(Account account) => _appDbContext.Accounts.AddAsync(account).AsTask();
-        public Task SaveChangesAsync() => _appDbContext.SaveChangesAsync();
+        public Task<int> SaveChangesAsync(CancellationToken ct) => _appDbContext.SaveChangesAsync(ct);
     }
 }

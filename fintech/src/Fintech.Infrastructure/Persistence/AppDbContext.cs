@@ -10,7 +10,14 @@ namespace Fintech.Infrastructure.Persistence
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            modelBuilder.Entity<Account>().HasKey(x => x.Id);
+            // modelBuilder.Entity<Account>().HasKey(x => x.Id);
+            modelBuilder.Entity<Account>(b =>
+            {
+                b.ToTable("accounts");
+                b.HasKey("Id");
+                b.Property(x => x.OwnerName).IsRequired();
+                b.Property(x => x.Balance).IsRequired();
+            });
             base.OnModelCreating(modelBuilder);
         }
     }

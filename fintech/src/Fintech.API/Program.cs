@@ -15,6 +15,8 @@ using Fintech.API.Middlewares;
 using MediatR;
 using Fintech.API.Seed;
 using Fintech.Shared.Messaging;
+using Notifications.Application.Abstractions;
+using Notifications.Application.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -60,6 +62,15 @@ builder.Services.AddSwaggerGen();
 
 // Seeders
 builder.Services.AddHostedService<DbSeedHostedService>();
+
+// Solo Dev/Test
+#if DEBUG
+// builder.Services.AddDbContext<NotificationsDb>(opt => opt.UseInMemoryDatabase("notifis"));
+#endif
+builder.Services.AddDbContext<NotificationsDb>(
+    opt => opt.UseNpgsql(builder.Configuration.GetConnectionString("NotificationsDb")));
+
+builder.Services.AddScoped<INotificationsDb>(sp => sp.GetRequiredService<NotificationsDb>());
 
 var app = builder.Build();
 app.UseSerilogRequestLogging();

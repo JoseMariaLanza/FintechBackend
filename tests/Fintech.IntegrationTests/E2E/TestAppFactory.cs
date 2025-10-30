@@ -1,0 +1,44 @@
+﻿using Fintech.Domain.Entities;
+using Fintech.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+
+namespace Fintech.IntegrationTests.E2E
+{
+    public sealed class TestAppFactory : WebApplicationFactory<Program>
+    {
+        protected override void ConfigureWebHost(IWebHostBuilder builder)
+        {
+            builder.ConfigureServices(services =>
+            {
+                // 1) Desregistrar hosted service que migra/seed en production
+                // (evita PendingModelChanges y dependencias del estado real)
+                var hosted = services.FirstOrDefault(d =>
+                    d.ServiceType == typeof(IHostedService) &&
+                    d.ImplementationType?.Name == "DbSeedHostedService");
+                if (hosted is not null) services.Remove(hosted);
+
+                // 2) Reemplazar AppDbContext -> InMemory
+                var dbOpt = services.Single(d => d.ServiceType == typeof(DbContextOptions<AppDbContext>));
+                services.Remove(dbOpt);
+                services.AddDbContext<AppDbContext>(o => o.UseInMemoryDatabase("appdb-e2e"));
+
+                // 3) Sembrar dos cuentas con IDs conocidos
+                using var sp = services.BuildServiceProvider();
+                using var scope = sp.CreateScope();
+                var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                db.Database.EnsureCreated();
+
+                var from = new Account(Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"), "Alice", 1000m);
+                var to = new Account(Guid.Parse("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"), "Bob", 500m);
+
+                if (!db.Accounts.Any(x => x.Id == from.Id)) db.Accounts.Add(from);
+                if (!db.Accounts.Any(x => x.Id == to.Id)) db.Accounts.Add(to);
+                db.SaveChanges();
+            });
+        }
+    }
+}
