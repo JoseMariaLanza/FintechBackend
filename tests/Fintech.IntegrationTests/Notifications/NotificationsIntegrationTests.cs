@@ -7,10 +7,10 @@ using Notifications.Application.Persistence;
 
 namespace Fintech.IntegrationTests.Notifications
 {
-    public class NotificationsIntegrationTests : IClassFixture<PostgresFixture>
+    public class NotificationsIntegrationTests : IClassFixture<PostgresNotificationsFixture>
     {
         private readonly string _cs;
-        public NotificationsIntegrationTests(PostgresFixture fx) => _cs = fx.ConnectionString;
+        public NotificationsIntegrationTests(PostgresNotificationsFixture fx) => _cs = fx.ConnectionString;
 
         [Fact]
         public async Task TransferCompletedHandler_persists_in_Postgres()

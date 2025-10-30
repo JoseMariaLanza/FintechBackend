@@ -4,13 +4,13 @@ using Testcontainers.PostgreSql;
 
 namespace Fintech.IntegrationTests.Infra
 {
-    public sealed class PostgresFixture : IAsyncLifetime
+    public sealed class PostgresNotificationsFixture : IAsyncLifetime
     {
         public PostgreSqlContainer Container { get; } =
             new PostgreSqlBuilder()
                 .WithImage("postgres:16-alpine")
                 .WithUsername("postgres").WithPassword("password")
-                .WithDatabase("postgres")
+                .WithDatabase("test_notifs")
             .Build();
 
         public string ConnectionString => Container.GetConnectionString();

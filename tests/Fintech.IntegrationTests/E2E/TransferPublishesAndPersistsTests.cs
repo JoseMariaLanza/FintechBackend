@@ -10,17 +10,22 @@ using System.Net.Http.Json;
 
 namespace Fintech.IntegrationTests.E2E
 {
-    public class TransferPublishesAndPersistsTests : IClassFixture<PostgresFixture>
+    public class TransferPublishesAndPersistsTests : IClassFixture<PostgresAppFixture>, IClassFixture<PostgresNotificationsFixture>
     {
-        private readonly string _cs;
-        public TransferPublishesAndPersistsTests(PostgresFixture fx)
-            => _cs = fx.ConnectionString;
+        private readonly string _appCs;
+        private readonly string _notifCs;
+
+        public TransferPublishesAndPersistsTests(PostgresAppFixture appFx, PostgresNotificationsFixture notifFx)
+        {
+            _appCs = appFx.ConnectionsString;
+            _notifCs = notifFx.ConnectionString;
+        }
 
         [Fact]
         public async Task Post_transfer_publishes_event_and_notifications_handler_persists_id()
         {
             // 1) Levantamos la API real "in-process" (no IIS/Kestrel externos)
-            await using var app = new TestAppFactory();      // <- API InMemory + cuentas sembradas (seeds)
+            await using var app = new TestAppFactory(_appCs);      // <- API InMemory + cuentas sembradas (seeds)
             var client = app.CreateClient();
 
             // 2) Ejecutamos la transferencia. Si tu handler requiere cuentas existentes,
@@ -41,14 +46,14 @@ namespace Fintech.IntegrationTests.E2E
             var evt = events.First();
 
             // 4) Se consume con el handler real de Notifications contra Postgres real (fixture)
-            var opts = new DbContextOptionsBuilder<NotificationsDb>().UseNpgsql(_cs).Options;
-            await using var db = new NotificationsDb(opts);
-            var handler = new TransferCompletedHandler(db);
+            var notifOpts = new DbContextOptionsBuilder<NotificationsDb>().UseNpgsql(_notifCs).Options;
+            await using var notifDb = new NotificationsDb(notifOpts);
+            var handler = new TransferCompletedHandler(notifDb);
 
             await handler.HandleAsync(evt, default);
 
             // 5) Verificamos la persistencia del TransferId
-            var found = db.Notifications.CountAsync(n => n.Payload.Contains(evt.TransferId.ToString()));
+            var found = await notifDb.Notifications.CountAsync(n => n.Payload.Contains(evt.TransferId.ToString()));
             found.Should().Be(1);
         }
     }
